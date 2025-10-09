@@ -27,5 +27,8 @@ index n-1.
 # ACQUAINTANCE 
 
 ### Chapter 3 - Everything is about control
- 
-Continue
+
+- The value 0 represents logical false.
+- Any value different from 0 represents logical true. 
+- Don’t compare to 0, false, or true.
+- All scalars have a truth value.
