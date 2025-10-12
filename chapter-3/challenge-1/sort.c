@@ -10,7 +10,7 @@
 #define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 enum SortOrder { ASCENDING, DESCENDING, EITHER };
-enum Mode { CHECK_SORTED, MERGE_SORT, W_SORT };
+enum Mode { CHECK_SORTED, MERGE_SORT, W_SORT, Q_SORT };
 
 void parse_cli(Array *ap, int argc, char *argv[argc + 1]) {
   for (int i = optind; i < argc; ++i) {
@@ -144,6 +144,41 @@ void w_sort(Array a, enum SortOrder order) {
   }
 }
 
+void swap(double *a, double *b) {
+  double temp = *a;
+  *a = *b;
+  *b = temp;
+}
+
+size_t partition(Array a, enum SortOrder order, size_t lo, size_t hi) {
+  double pivot = a.values[hi];
+
+  size_t i = lo;
+
+  for (size_t j = lo; j < hi; j++) {
+    if (order == ASCENDING || order == EITHER) {
+      if (a.values[j] <= pivot) {
+        swap(&(a.values[i++]), &(a.values[j]));
+      }
+    } else { // DESCENDING
+      if (pivot <= a.values[j]) {
+        swap(&(a.values[i++]), &(a.values[j]));
+      }
+    }
+  }
+
+  swap(&(a.values[i]), &(a.values[hi]));
+  return i;
+}
+
+void q_sort(Array a, enum SortOrder order, int lo, int hi) {
+  if (lo >= 0 && lo < hi) {
+    int p = partition(a, order, lo, hi);
+    q_sort(a, order, lo, p - 1);
+    q_sort(a, order, p + 1, hi);
+  }
+}
+
 int main(int argc, char *argv[argc + 1]) {
   // Defaults
   enum SortOrder order = EITHER;
@@ -151,7 +186,7 @@ int main(int argc, char *argv[argc + 1]) {
 
   // Parse command line options
   int opt;
-  while ((opt = getopt(argc, argv, "acdmw")) != -1) {
+  while ((opt = getopt(argc, argv, "acdmqw")) != -1) {
     switch (opt) {
     case 'a':
       order = order == DESCENDING ? EITHER : ASCENDING;
@@ -164,6 +199,9 @@ int main(int argc, char *argv[argc + 1]) {
       break;
     case 'm':
       mode = MERGE_SORT;
+      break;
+    case 'q':
+      mode = Q_SORT;
       break;
     case 'w':
       mode = W_SORT;
@@ -194,10 +232,19 @@ int main(int argc, char *argv[argc + 1]) {
     print_array(result);
     free_array(&result);
     break;
+  case Q_SORT:
+    // In place quick sort.
+    q_sort(a, order, 0, a.size - 1);
+    print_array(a);
+    break;
   case W_SORT:
     // In place merge sort.
     w_sort(a, order);
     print_array(a);
+    break;
+  default:
+    fprintf(stderr, "Unknown mode! Panic!");
+    break;
   }
 
   free_array(&a);
