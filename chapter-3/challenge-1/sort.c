@@ -105,7 +105,8 @@ Array merge_sort(Array a, enum SortOrder order) {
   return merge(merge_sort(left, order), merge_sort(right, order), order);
 }
 
-void w_merge(Array a, size_t start, size_t mid, size_t end) {
+void w_merge(Array a, enum SortOrder order, size_t start, size_t mid,
+             size_t end) {
   Queue leftQ = new_queue();
   Queue rightQ = new_queue();
 
@@ -121,19 +122,24 @@ void w_merge(Array a, size_t start, size_t mid, size_t end) {
     } else if (!rightQ.head) {
       a.values[i] = pop(&leftQ);
     } else {
-      a.values[i] = peek(&leftQ) < peek(&rightQ) ? pop(&leftQ) : pop(&rightQ);
+      if (order == ASCENDING || order == EITHER) {
+        a.values[i] = peek(&leftQ) < peek(&rightQ) ? pop(&leftQ) : pop(&rightQ);
+      } else { // DESCENDING
+        a.values[i] = peek(&rightQ) < peek(&leftQ) ? pop(&leftQ) : pop(&rightQ);
+      }
     }
   }
 }
 
-void w_sort(Array a) {
+void w_sort(Array a, enum SortOrder order) {
   if (a.size == 1 || a.size == 0) {
     return;
   }
 
   for (size_t width = 1; width < a.size; width *= 2) {
     for (int i = 0; i < a.size; i += 2 * width) {
-      w_merge(a, i, MIN(i + width, a.size), MIN(i + (2 * width), a.size));
+      w_merge(a, order, i, MIN(i + width, a.size),
+              MIN(i + (2 * width), a.size));
     }
   }
 }
@@ -189,8 +195,8 @@ int main(int argc, char *argv[argc + 1]) {
     free_array(&result);
     break;
   case W_SORT:
-    // sorts in place
-    w_sort(a);
+    // In place merge sort.
+    w_sort(a, order);
     print_array(a);
   }
 
