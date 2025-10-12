@@ -1,10 +1,13 @@
 #include "array.h"
+#include "queue.h"
 #include <getopt.h>
 #include <stdbool.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <unistd.h>
+
+#define MIN(a, b) ((a) < (b) ? (a) : (b))
 
 enum SortOrder { ASCENDING, DESCENDING, EITHER };
 enum Mode { CHECK_SORTED, MERGE_SORT, W_SORT };
@@ -22,6 +25,7 @@ void parse_stdin(Array *ap) {
 
   while (fgets(buff, sizeof buff, stdin)) {
     token = strtok(buff, delimiter);
+    // printf("%s,", token);
     while (token != NULL) {
       insert_array(ap, strtod(token, NULL));
       token = strtok(NULL, delimiter);
@@ -31,8 +35,9 @@ void parse_stdin(Array *ap) {
 
 bool is_ascending(Array a) {
   for (int i = 1; i < a.size; i++) {
-    if (a.values[i] < a.values[i - 1])
+    if (a.values[i] < a.values[i - 1]) {
       return false;
+    }
   }
   return true;
 }
@@ -100,10 +105,37 @@ Array merge_sort(Array a, enum SortOrder order) {
   return merge(merge_sort(left, order), merge_sort(right, order), order);
 }
 
-Array w_sort(Array a) {
-  // pending
+void w_merge(Array a, size_t start, size_t mid, size_t end) {
+  Queue leftQ = new_queue();
+  Queue rightQ = new_queue();
 
-  return copy_array(a, 0, a.size);
+  for (int i = start, r = mid; i < end; i++, r++) {
+    if (i < mid) {
+      push(&leftQ, a.values[i]);
+    }
+    if (r < end) {
+      push(&rightQ, a.values[r]);
+    }
+    if (!leftQ.head) {
+      a.values[i] = pop(&rightQ);
+    } else if (!rightQ.head) {
+      a.values[i] = pop(&leftQ);
+    } else {
+      a.values[i] = peek(&leftQ) < peek(&rightQ) ? pop(&leftQ) : pop(&rightQ);
+    }
+  }
+}
+
+void w_sort(Array a) {
+  if (a.size == 1 || a.size == 0) {
+    return;
+  }
+
+  for (size_t width = 1; width < a.size; width *= 2) {
+    for (int i = 0; i < a.size; i += 2 * width) {
+      w_merge(a, i, MIN(i + width, a.size), MIN(i + (2 * width), a.size));
+    }
+  }
 }
 
 int main(int argc, char *argv[argc + 1]) {
@@ -157,9 +189,9 @@ int main(int argc, char *argv[argc + 1]) {
     free_array(&result);
     break;
   case W_SORT:
-    result = w_sort(a);
-    print_array(result);
-    free_array(&result);
+    // sorts in place
+    w_sort(a);
+    print_array(a);
   }
 
   free_array(&a);

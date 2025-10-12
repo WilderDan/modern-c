@@ -2,8 +2,8 @@
 CC = gcc
 CFLAGS=-Wall 
 
-SOURCES = sort.c array.c
-HEADERS = array.h
+SOURCES = sort.c array.c queue.c
+HEADERS = array.h queue.h
 OBJECTS = $(SOURCES:.c=.o)
 TARGET = sort
 

@@ -33,7 +33,7 @@ Array copy_array(Array a, size_t start, size_t end) {
 
 void print_array(Array a) {
   for (int i = 0; i < a.size; ++i) {
-    printf("%.2f ", a.values[i]);
+    printf("%.2f\n", a.values[i]);
   }
 }
 
