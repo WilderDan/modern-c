@@ -28,7 +28,11 @@ index n-1.
 
 ### Chapter 3 - Everything is about control
 
+- Bind type modifiers, qualifiers and attributes to the left.
 - The value 0 represents logical false.
 - Any value different from 0 represents logical true. 
 - Don’t compare to 0, false, or true.
 - All scalars have a truth value.
+- Case values must be integer constant expressions.
+- Case values must be unique for each switch statement.
+- Case labels must not jump beyond a variable definition. 
